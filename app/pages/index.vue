@@ -94,7 +94,7 @@ function optionStyle (optionHexValue: string) {
         box-sizing: border-box;
     }
 
-    .w-50:first {
-        padding-left: 8px;
+    .w-50:first-child {
+        padding-right: 8px;
     }
 </style>
