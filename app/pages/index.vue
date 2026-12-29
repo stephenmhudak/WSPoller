@@ -33,12 +33,22 @@ const voteOptions = ref<Option[]>([
     },
 ])
 
+const chartData = computed(() => voteOptions.value.map(option => ({
+  label: option.name,
+  value: option.count,
+  color: option.hexValue
+})));
+
 function vote (optionId: string) {
-  console.log(optionId)
+  console.log(optionId);
+  const option = voteOptions.value.find(o => o.id === optionId);
+  if (option) {
+    option.count++;
+  }
 }
 
 function optionStyle (optionHexValue: string) {
-    return `display: inline-block; width: 20px; height: 20px; background-color: ${optionHexValue} !important;`
+    return `display: inline-block; width: 20px; height: 20px; background-color: ${optionHexValue} !important;`;
 }
 </script>
 
@@ -54,7 +64,7 @@ function optionStyle (optionHexValue: string) {
         </div>
 
         <div class="w-50">
-            Graph here
+            <PieChart :data="chartData" />
         </div>
     </div>
 </template>
@@ -85,6 +95,6 @@ function optionStyle (optionHexValue: string) {
     }
 
     .w-50:first {
-        padding-right: 8px;
+        padding-left: 8px;
     }
 </style>

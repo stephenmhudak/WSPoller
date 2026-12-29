@@ -28,6 +28,8 @@ body {
 }
 
 main {
+  min-width: 300px;
+  max-width: 600px;
   width: 75%;
   padding: 1em;
   background-color: #f0f9f0;

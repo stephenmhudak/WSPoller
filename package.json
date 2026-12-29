@@ -9,9 +9,25 @@
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare"
   },
+  "overrides": {
+    "readdir-glob": {
+      "minimatch": "^11.0.28"
+    },
+    "@mapbox/node-pre-gyp": {
+      "tar": "^8.2.3"
+    }
+  },
   "dependencies": {
-    "nuxt": "^4.7.1",
+    "d3": "^7.9.2",
+    "nuxt": "^4.6.3",
     "vue": "^3.5.46",
     "vue-router": "^5.5.3"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "fsevents@2.3.3": true
+  },
+  "devDependencies": {
+    "@types/d3": "^7.4.3"
   }
 }
