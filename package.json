@@ -7,7 +7,9 @@
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
-    "postinstall": "nuxt prepare"
+    "postinstall": "nuxt prepare",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate"
   },
   "overrides": {
     "readdir-glob": {
@@ -18,7 +20,9 @@
     }
   },
   "dependencies": {
+    "@libsql/client": "^0.18.0",
     "d3": "^7.9.2",
+    "drizzle-orm": "^0.45.4",
     "nuxt": "^4.6.3",
     "vue": "^3.5.46",
     "vue-router": "^5.5.3"
@@ -28,6 +32,7 @@
     "fsevents@2.3.3": true
   },
   "devDependencies": {
-    "@types/d3": "^7.4.3"
+    "@types/d3": "^7.4.3",
+    "drizzle-kit": "^0.31.11"
   }
 }

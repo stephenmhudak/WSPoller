@@ -1,61 +1,55 @@
 <script setup lang="ts">
-interface Option {
-  id: string;
-  name: string;
-  hexValue: string;
-  count: number;
-}
+import type { Option } from '../../shared/interfaces/option';
+import type { OptionCount } from '../../shared/interfaces/optionCount';
 
-const voteOptions = ref<Option[]>([
-    {
-        id: "a",
-        name: "Blue",
-        hexValue: "#0000FF",
-        count: 0
-    },
-    {
-        id: "b",
-        name: "Darker Blue",
-        hexValue: "#192b80",
-        count: 0
-    },
-    {
-        id: "c",
-        name: "Purple",
-        hexValue: "#800080",
-        count: 0
-    },
-    {
-        id: "d",
-        name: "Green",
-        hexValue: "#00FF00",
-        count: 0
-    },
-])
+const voteOptions = ref<Option[]>([]);
+const optionCounts = ref<OptionCount[]>([]);
 
 const chartData = computed(() => voteOptions.value.map(option => ({
   label: option.name,
-  value: option.count,
+  value: optionCounts.value.find(o => o.id === option.id)?.count ?? 0,
   color: option.hexValue
 })));
 
 function vote (optionId: string) {
-  console.log(optionId);
-  const option = voteOptions.value.find(o => o.id === optionId);
-  if (option) {
-    option.count++;
-  }
+  $fetch('/api/handleVote', {
+    method: 'POST',
+    body: { optionId }
+  }).then(response => {
+    optionCounts.value = response.voteOptionsWithCounts;
+  });
 }
 
 function optionStyle (optionHexValue: string) {
     return `display: inline-block; width: 20px; height: 20px; background-color: ${optionHexValue} !important;`;
 }
+
+function seedVotes() {
+    $fetch('/api/seedVotes', {
+      method: 'POST'
+    }).then(response => {
+      optionCounts.value = response.voteOptionsWithCounts;
+      voteOptions.value = response.voteOptionsWithCounts.map(o => ({
+        id: o.id,
+        name: o.name,
+        hexValue: o.hexValue
+      }));
+    });
+}
+
+onMounted(async () => {
+  const data = await $fetch<{ options: Option[]; optionCounts: OptionCount[] }>('/api/preloadVotes');
+  voteOptions.value = data.options;
+  optionCounts.value = data.optionCounts;
+});
 </script>
 
 <template>
     <h1>What's your favorite color?</h1>
 
-    <div class="selections">
+    <p v-if="voteOptions.length === 0">Loading options...</p>
+
+    <div class="selections" v-else>
         <div class="w-50">
             <p v-for="option in voteOptions" @click="vote(option.id)" class="option">
                 <span :style="optionStyle(option.hexValue)"></span>
@@ -66,6 +60,10 @@ function optionStyle (optionHexValue: string) {
         <div class="w-50">
             <PieChart :data="chartData" />
         </div>
+    </div>
+
+    <div>
+        <button @click="seedVotes()">Seed Votes</button>
     </div>
 </template>
 
