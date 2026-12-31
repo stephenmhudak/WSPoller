@@ -11,7 +11,7 @@ const props = withDefaults(defineProps<{
   data: ChartData[];
   size?: number;
 }>(), {
-  size: 300,
+  size: 10,
 })
 
 const pieData = computed(() => pie<ChartData>().value(d => d.value)(props.data));
