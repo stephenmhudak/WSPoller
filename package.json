@@ -9,7 +9,8 @@
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "db:setup": "node -e \"require('fs').mkdirSync('.data',{recursive:true})\" && drizzle-kit migrate"
   },
   "overrides": {
     "readdir-glob": {
