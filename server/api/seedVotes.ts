@@ -1,4 +1,5 @@
 import { defineHandler } from "nuxt/server";
+import { count } from "drizzle-orm";
 import { db, schema } from "../utils/db";
 import type { OptionCount } from "../../shared/interfaces/optionCount";
 import type { Option } from "../../shared/interfaces/option";
@@ -16,7 +17,7 @@ const options: Option[] = [
 
 async function seedOptions() {
   await db.delete(schema.options);
-  
+
   await Promise.all(
     options.map(async (option) => {
       await db.insert(schema.options).values(option);
@@ -48,9 +49,30 @@ async function seedVotes() {
   );
 }
 
+function getVoteOptionsWithCounts() {
+  return db.select({
+    optionId: schema.votes.optionId,
+    count: count(),
+  }).from(schema.votes).groupBy(schema.votes.optionId);
+}
+
+function getCounts() {
+    return db.select({
+      optionId: schema.votes.optionId,
+      count: count(),
+    }).from(schema.votes).groupBy(schema.votes.optionId);
+}
+
 export default defineHandler(async (event) => {
   await seedOptions();
   await seedVotes();
-
-  return { message: "Votes seeded successfully" };
+  
+  const voteOptionsWithCounts = await getVoteOptionsWithCounts();
+  const options = await db.select().from(schema.options);
+  return {
+    voteOptionsWithCounts: options.map(option => ({
+      ...option,
+      count: voteOptionsWithCounts.find(vc => vc.optionId === option.id)?.count ?? 0,
+    }))
+  };
 });

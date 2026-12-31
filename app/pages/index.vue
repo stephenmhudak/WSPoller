@@ -12,15 +12,29 @@ const chartData = computed(() => voteOptions.value.map(option => ({
 })));
 
 function vote (optionId: string) {
-  console.log(optionId);
-  const optionCount = optionCounts.value.find(o => o.id === optionId);
-  if (optionCount) {
-    optionCount.count++;
-  }
+  $fetch('/api/handleVote', {
+    method: 'POST',
+    body: { optionId }
+  }).then(response => {
+    optionCounts.value = response.voteOptionsWithCounts;
+  });
 }
 
 function optionStyle (optionHexValue: string) {
     return `display: inline-block; width: 20px; height: 20px; background-color: ${optionHexValue} !important;`;
+}
+
+function seedVotes() {
+    $fetch('/api/seedVotes', {
+      method: 'POST'
+    }).then(response => {
+      optionCounts.value = response.voteOptionsWithCounts;
+      voteOptions.value = response.voteOptionsWithCounts.map(o => ({
+        id: o.id,
+        name: o.name,
+        hexValue: o.hexValue
+      }));
+    });
 }
 
 onMounted(async () => {
@@ -49,7 +63,7 @@ onMounted(async () => {
     </div>
 
     <div>
-        <button @click="$fetch('/api/seedVotes')">Seed Votes</button>
+        <button @click="seedVotes()">Seed Votes</button>
     </div>
 </template>
 
