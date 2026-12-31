@@ -15,10 +15,12 @@ function vote (optionId: string) {
   $fetch('/api/handleVote', {
     method: 'POST',
     body: { optionId }
-  }).then(response => {
-    optionCounts.value = response.voteOptionsWithCounts;
   });
 }
+
+useRealtime<{ voteOptionsWithCounts: OptionCount[] }>('votes', (payload) => {
+  optionCounts.value = payload.voteOptionsWithCounts;
+});
 
 function optionStyle (optionHexValue: string) {
     return `display: inline-block; width: 20px; height: 20px; background-color: ${optionHexValue} !important;`;
@@ -27,15 +29,20 @@ function optionStyle (optionHexValue: string) {
 function seedVotes() {
     $fetch('/api/seedVotes', {
       method: 'POST'
-    }).then(response => {
-      optionCounts.value = response.voteOptionsWithCounts;
-      voteOptions.value = response.voteOptionsWithCounts.map(o => ({
-        id: o.id,
-        name: o.name,
-        hexValue: o.hexValue
-      }));
     });
 }
+
+
+const messages = ref<string[]>([])
+
+useRealtime<string>('message', (payload) => {
+  messages.value.push(payload)
+})
+
+useRealtime<{ options: Option[] }>('options', (payload) => {
+  voteOptions.value = payload.options;
+});
+
 
 onMounted(async () => {
   const data = await $fetch<{ options: Option[]; optionCounts: OptionCount[] }>('/api/preloadVotes');

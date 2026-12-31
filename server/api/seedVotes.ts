@@ -3,6 +3,7 @@ import { count } from "drizzle-orm";
 import { db, schema } from "../utils/db";
 import type { OptionCount } from "../../shared/interfaces/optionCount";
 import type { Option } from "../../shared/interfaces/option";
+import { broadcast } from '../utils/realtime';
 
 const votes: number[] = [10, 20, 40, 80, 160, 320];
 
@@ -51,7 +52,7 @@ async function seedVotes() {
 
 function getVoteOptionsWithCounts() {
   return db.select({
-    optionId: schema.votes.optionId,
+    id: schema.votes.optionId,
     count: count(),
   }).from(schema.votes).groupBy(schema.votes.optionId);
 }
@@ -69,10 +70,9 @@ export default defineHandler(async (event) => {
   
   const voteOptionsWithCounts = await getVoteOptionsWithCounts();
   const options = await db.select().from(schema.options);
-  return {
-    voteOptionsWithCounts: options.map(option => ({
-      ...option,
-      count: voteOptionsWithCounts.find(vc => vc.optionId === option.id)?.count ?? 0,
-    }))
-  };
+  
+  broadcast('votes', { voteOptionsWithCounts });
+  broadcast('options', { options });
+  
+  return 'success';
 });
