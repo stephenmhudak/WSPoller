@@ -2,7 +2,7 @@ import { createError, defineHandler, readBody } from 'nuxt/server';
 import { count } from 'drizzle-orm';
 import type { OptionCount } from '../../shared/interfaces/optionCount';
 import { db, schema } from '../utils/db';
-import type { Option } from '../../shared/interfaces/option';
+import { broadcast } from '../utils/realtime';
 
 async function vote(optionId: string) {
   await db.insert(schema.votes).values({
@@ -30,5 +30,7 @@ export default defineHandler(async (event) => {
 
   await vote(body.optionId);
   const voteOptionsWithCounts = await getVoteCounts();
-  return { voteOptionsWithCounts };
+  broadcast('votes', { voteOptionsWithCounts });
+
+  return 'success';
 });
