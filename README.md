@@ -6,6 +6,8 @@ Install dependencies:
 ```bash
 # npm
 npm install
+npm run db:generate
+npm run db:migrate
 ```
 
 ## Development Server
