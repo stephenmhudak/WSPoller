@@ -3,8 +3,6 @@ import { addPeer, removePeer } from '../utils/realtime'
 
 export default defineWebSocketHandler({
   open(peer) {
-    console.log('Connected:', peer.id)
-
     addPeer(peer)
     peer.subscribe('updates')
 
@@ -27,8 +25,6 @@ export default defineWebSocketHandler({
   },
 
   close(peer) {
-    console.log('Disconnected:', peer.id)
-
     removePeer(peer)
   },
 

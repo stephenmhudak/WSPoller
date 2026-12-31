@@ -13,13 +13,9 @@ export default defineNuxtPlugin(() => {
       delay: 1000
     },
 
-    onConnected() {
-      console.log('WebSocket connected')
-    },
+    onConnected() {},
 
-    onDisconnected() {
-      console.log('WebSocket disconnected')
-    }
+    onDisconnected() {}
   })
 
   return {
