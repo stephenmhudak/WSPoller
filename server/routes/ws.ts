@@ -14,16 +14,6 @@ export default defineWebSocketHandler({
     })
   },
 
-  message(peer, message) {
-    const event = {
-      type: 'message',
-      payload: message.text()
-    }
-
-    peer.publish('updates', event)
-    peer.send(event)
-  },
-
   close(peer) {
     removePeer(peer)
   },
