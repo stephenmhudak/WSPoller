@@ -52,7 +52,7 @@ async function preloadVotes() {
 
     return data;
   } catch (error) {
-    messages.value = ["Failed to preload votes. Try to seeding votes."];
+    messages.value = ["Failed to preload votes. Try seeding votes."];
   }
 }
 
