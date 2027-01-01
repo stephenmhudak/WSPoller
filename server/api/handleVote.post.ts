@@ -4,7 +4,7 @@ import type { OptionCount } from '../../shared/interfaces/optionCount';
 import { db, schema } from '../utils/db';
 import { broadcast } from '../utils/realtime';
 
-async function validateRequest(optionId: string) {
+async function validateRequest(optionId?: string) {
   if (!optionId) {
     throw createError({ status: 400, statusText: 'optionId is required' });
   }
@@ -13,6 +13,8 @@ async function validateRequest(optionId: string) {
   if (option.length === 0) {
     throw createError({ status: 400, statusText: 'Invalid optionId' });
   }
+
+  return optionId;
 }
 
 async function vote(optionId: string) {
@@ -34,10 +36,10 @@ async function getVoteCounts() {
 }
 
 export default defineHandler(async (event) => {
-  const body = await readBody<{ optionId: string }>(event);
+  const body = await readBody<{ optionId?: string }>(event);
 
-  await validateRequest(body.optionId);
-  await vote(body.optionId);
+  const optionId = await validateRequest(body?.optionId);
+  await vote(optionId);
   const voteOptionsWithCounts = await getVoteCounts();
   broadcast('votes', { voteOptionsWithCounts });
 
