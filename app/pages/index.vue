@@ -2,7 +2,9 @@
 import type { Option } from "../../shared/interfaces/option";
 import type { OptionCount } from "../../shared/interfaces/optionCount";
 
-const messages = ref<string[]>([]);
+// One message per source, so each can be cleared when its own issue is resolved
+type MessageSource = "load" | "seed" | "vote" | "server";
+const messages = ref<Partial<Record<MessageSource, string>>>({});
 
 const voteOptions = ref<Option[]>([]);
 const optionCounts = ref<OptionCount[]>([]);
@@ -34,11 +36,11 @@ async function preloadVotes() {
       "/api/preloadVotes",
     );
 
-    messages.value = [];
+    delete messages.value.load;
 
     return data;
   } catch (error) {
-    messages.value = ["Failed to preload votes. Try seeding votes."];
+    messages.value.load = "Failed to preload votes. Try seeding votes.";
   }
 }
 
@@ -47,9 +49,9 @@ async function seedVotes() {
     await $fetch("/api/seedVotes", {
       method: "POST",
     });
-    messages.value = [];
+    messages.value = {};
   } catch (error) {
-    messages.value.push("Failed to seed votes.");
+    messages.value.seed = "Failed to seed votes.";
   }
 }
 
@@ -59,8 +61,9 @@ async function vote(optionId: string) {
       method: "POST",
       body: { optionId },
     });
+    delete messages.value.vote;
   } catch (error) {
-    messages.value.push("Failed to cast vote.");
+    messages.value.vote = "Failed to cast vote.";
   }
 }
 
@@ -69,16 +72,17 @@ useRealtime<{ voteOptionsWithCounts: OptionCount[] }>("votes", (payload) => {
 });
 
 useRealtime<string>("message", (payload) => {
-  messages.value.push(payload);
+  messages.value.server = payload;
 });
 
 useRealtime<{ options: Option[] }>("options", (payload) => {
   voteOptions.value = payload.options;
+  // Options are only broadcast after a successful seed, possibly by another client
+  messages.value = {};
 });
 
 onMounted(async () => {
-  messages.value = [];
-  messages.value = ["Loading options..."];
+  messages.value.load = "Loading options...";
 
   const data = await preloadVotes();
   if (!data) return;
@@ -87,10 +91,8 @@ onMounted(async () => {
   optionCounts.value = data.optionCounts;
 
   if (voteOptions.value.length === 0) {
-    messages.value = [];
-    messages.value.push(
-      "No options available. Please seed votes to populate the options.",
-    );
+    messages.value.load =
+      "No options available. Please seed votes to populate the options.";
   }
 });
 </script>
@@ -98,7 +100,7 @@ onMounted(async () => {
 <template>
   <h1>What's your favorite color?</h1>
 
-  <p v-for="message in messages" :key="message">{{ message }}</p>
+  <p v-for="(message, source) in messages" :key="source">{{ message }}</p>
 
   <div class="selections" v-if="voteOptions.length > 0">
     <div class="w-50">
