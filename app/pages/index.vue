@@ -67,9 +67,9 @@ async function seedVotes() {
   }
 }
 
-function vote(optionId: string) {
+async function vote(optionId: string) {
   try {
-    $fetch("/api/handleVote", {
+    await $fetch("/api/handleVote", {
       method: "POST",
       body: { optionId },
     });
