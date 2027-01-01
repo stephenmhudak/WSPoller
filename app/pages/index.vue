@@ -24,22 +24,8 @@ function optionTextColor(optionHexValue: string) {
   return luminance > 0.5 ? "black" : "white";
 }
 
-function darkenenBgFifteenPercent(optionHexValue: string) {
-    const r = parseInt(optionHexValue.slice(1, 3), 16);
-    const g = parseInt(optionHexValue.slice(3, 5), 16);
-    const b = parseInt(optionHexValue.slice(5, 7), 16);
-    const darkenedR = Math.max(0, r - 38);
-    const darkenedG = Math.max(0, g - 38);
-    const darkenedB = Math.max(0, b - 38);
-    return `#${darkenedR.toString(16).padStart(2, "0")}${darkenedG.toString(16).padStart(2, "0")}${darkenedB.toString(16).padStart(2, "0")}`;
-}
-
 function optionStyle(optionHexValue: string) {
   return `background-color: ${optionHexValue}; color: ${optionTextColor(optionHexValue)}; transition: background 0.3s;`;
-}
-
-function optionStyleHover(optionHexValue: string) {
-  return `background-color: ${darkenenBgFifteenPercent(optionHexValue)}; color: ${optionTextColor(optionHexValue)};`;
 }
 
 async function preloadVotes() {
@@ -118,17 +104,13 @@ onMounted(async () => {
     <div class="w-50">
       <div
         v-for="option in voteOptions"
-        @click="vote(option.id)"
         class="option"
       >
         <button
-          :style="
-            hoveredOptionId === option.id
-              ? optionStyleHover(option.hexValue)
-              : optionStyle(option.hexValue)
-          "
+          :style="optionStyle(option.hexValue)"
           @mouseenter="hoveredOptionId = option.id"
           @mouseleave="hoveredOptionId = null"
+          @click="vote(option.id)"
         >
           Vote {{ option.name }}
         </button>
@@ -194,5 +176,9 @@ button:hover {
   margin-top: 24px;
   border-top: 1px solid #ccc;
   padding-top: 8px;
+}
+
+.option button:hover {
+    filter: brightness(0.85);
 }
 </style>
